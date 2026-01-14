@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-activity
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-activity
+  template:
+    metadata:
+      labels:
+        app: user-activity
+    spec:
+      containers:
+        - name: app
+          image: user-activity:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: MONGO_URI
+              value: mongodb://mongo:27017/user_activity_db
+            - name: KAFKA_BROKERS
+              value: kafka:9092
+            - name: KAFKA_TOPIC
+              value: user-activity
+            - name: KAFKA_DLQ_TOPIC
+              value: user-activity-dlq
+            - name: KAFKA_CONSUMER_GROUP
+              value: user-activity-group
